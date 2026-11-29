@@ -6,6 +6,12 @@ All notable changes to this project are recorded here. Format follows Keep a Cha
 
 - Added GitHub Actions coverage on Windows Server 2022 and 2025 for the quality gate and extracted-package smoke tests.
 
+## [0.1.2] — 2026-11-28
+
+- Removed the HTTP decoy's built-in demonstration button. Its responses have empty bodies. The dashboard and overlay label the counter as protocol attempts.
+- Verified that a running session stays at zero without listener traffic, the event feed rejects writes, and each actual HTTP request matches the logged evidence.
+- `HoneypotOverlay-0.1.2-local-preview-win-x64.zip` SHA-256 `4f48a0ac14a3d9c248941f25fcb2e3d582ff1aff5f35e10c76b5ae61b17c74d3`.
+
 ## [0.1.1] — 2026-11-28
 
 - Built and verified the self-contained Windows x64 loopback preview. The dashboard and OBS source share the timer, counters, status, and live events for five selectable fake services.

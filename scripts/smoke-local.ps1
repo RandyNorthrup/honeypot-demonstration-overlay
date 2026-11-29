@@ -84,12 +84,19 @@ try {
 
     $state = Send-Control start @('Http')
     Assert-Condition ($state.timerState -eq 'Running' -and $state.boundPorts.Http -eq 18080) 'HTTP-only Start failed.'
+    Start-Sleep -Milliseconds 1200
+    $state = Get-State
+    Assert-Condition ($state.elapsed -ne '00:00:00') 'The quiet session timer did not advance.'
+    Assert-Condition ($state.totalConnections -eq 0 -and $state.totalAttempts -eq 0 -and $state.recent.Count -eq 0) 'The quiet session reported a finding without listener traffic.'
+    $eventPost = Invoke-WebRequest "$baseUrl/api/events" -Method Post -Headers $headers -SkipHttpErrorCheck
+    Assert-Condition ($eventPost.StatusCode -eq 405) 'The app accepted a request to submit a finding.'
+    Write-Output 'PASS quiet session stays at zero and the event feed rejects writes'
     $sockets = @(Get-TestListener)
     Assert-Condition ($sockets.Count -eq 1 -and $sockets[0].LocalAddress -eq '127.0.0.1') 'Service selection or loopback binding was incorrect.'
     $workerProcess = Get-Process -Id $sockets[0].OwningProcess
-    $fakeLogin = @{ Uri = 'http://127.0.0.1:18080/login'; Method = 'Post'; Body = 'username=example-user&password=example-value' }
-    $response = Invoke-WebRequest @fakeLogin -SkipHttpErrorCheck
-    Assert-Condition ($response.StatusCode -eq 403) 'Simulated login succeeded.'
+    $testLogin = @{ Uri = 'http://127.0.0.1:18080/login'; Method = 'Post'; Body = 'username=example-user&password=example-value' }
+    $response = Invoke-WebRequest @testLogin -SkipHttpErrorCheck
+    Assert-Condition ($response.StatusCode -eq 403 -and $response.RawContentLength -eq 0) 'Login did not receive a passive denial.'
     Wait-Condition {
         $current = Get-State
         $current.totalConnections -eq 1 -and $current.totalAttempts -eq 1
@@ -143,7 +150,7 @@ try {
     $file = [IO.File]::OpenWrite($newLog.FullName)
     try { $file.SetLength(8MB) }
     finally { $file.Dispose() }
-    try { $null = Invoke-WebRequest @fakeLogin -TimeoutSec 2 -SkipHttpErrorCheck }
+    try { $null = Invoke-WebRequest @testLogin -TimeoutSec 2 -SkipHttpErrorCheck }
     catch [System.Net.Http.HttpRequestException] {
         Write-Verbose 'The capped log closed the connection before an HTTP reply.'
     }

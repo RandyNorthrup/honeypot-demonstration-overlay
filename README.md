@@ -1,13 +1,13 @@
 # Honeypot Demonstration Overlay
 
-A Windows demo for five fake services. The dashboard and transparent OBS browser source share one timer, two counters, and a live event feed. This build is a **loopback-only preview**. The worker runs under the current Windows account. Public tunnel and sandbox-required configurations block Start before starting a worker.
+A Windows honeypot with five decoy services. The dashboard and transparent OBS browser source share one timer, two counters, and a live event feed. Connections and protocol attempts come from traffic observed by the listeners and written to the session log. A quiet session stays at zero. This build is a **loopback-only preview**. The worker runs under the current Windows account. Public tunnel and sandbox-required configurations block Start before starting a worker.
 
 ## Run the preview
 
 1. Build the preview with `.\scripts\package-local.ps1` and extract the ZIP from `artifacts`.
 2. Run `Honeypot.App.exe` as a standard user. Keep its console window open. The preview includes its .NET runtime.
 3. Open `http://127.0.0.1:5080/` for control. Add `http://127.0.0.1:5080/overlay` as an OBS Browser Source at 1920×1080 or 1280×720.
-4. Choose the fake services and press **Start**. To generate a local event with HTTP selected, open `http://127.0.0.1:18080/` and press **Simulate failed login**.
+4. Choose the decoy services and press **Start** to listen for traffic. The dashboard shows which loopback ports are active.
 
 Windows may show a SmartScreen prompt for this unsigned build. The packaging script prints the SHA-256 so you can verify a copy of that build.
 
@@ -16,7 +16,7 @@ Windows may show a SmartScreen prompt for this unsigned build. The packaging scr
 | SSH | 2222 | Client version line |
 | RDP | 33389 | X.224 negotiation |
 | SMB | 18445 | SMB negotiate command |
-| HTTP | 18080 | HTTP request, including a simulated login |
+| HTTP | 18080 | Recognized HTTP request, including an incoming POST to `/login` |
 | FTP | 2121 | Command verb, including USER and PASS |
 
 **Pause** closes listeners and freezes the timer and counts. **Resume** keeps the current take. **Stop** and **Panic Stop** close listeners and retain the totals. **Reset** requires confirmation in the dashboard and closes listeners before clearing the display. The dashboard confirms when Windows reports the selected ports closed.
@@ -45,7 +45,7 @@ The quality script builds the full solution, including the worker, and runs form
 .\scripts\smoke-local.ps1 -AppDirectory '<path to extracted preview>'
 ```
 
-[Windows CI](https://github.com/RandyNorthrup/honeypot-demonstration-overlay/actions/workflows/windows-ci.yml) runs the quality gate and exercises a fresh preview ZIP on GitHub-hosted Windows Server 2022 and 2025 runners. The smoke check uses loopback traffic.
+[Windows CI](https://github.com/RandyNorthrup/honeypot-demonstration-overlay/actions/workflows/windows-ci.yml) runs the quality gate and exercises a fresh preview ZIP on GitHub-hosted Windows Server 2022 and 2025 runners. The test client sends loopback probes only during verification.
 
 If a port is occupied, health shows the failed start. Close the other program or deselect the service before retrying. When the views display a disconnected message, check the app window and open the loopback URL again.
 

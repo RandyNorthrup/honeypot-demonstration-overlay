@@ -3,7 +3,7 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$artifact = Join-Path $root 'artifacts/HoneypotOverlay-0.1.1-local-preview-win-x64.zip'
+$artifact = Join-Path $root 'artifacts/HoneypotOverlay-0.1.2-local-preview-win-x64.zip'
 $staging = Join-Path ([IO.Path]::GetTempPath()) ("honeypot-package-" + [guid]::NewGuid().ToString('N'))
 $app = Join-Path $staging 'app'
 $worker = Join-Path $staging 'worker'

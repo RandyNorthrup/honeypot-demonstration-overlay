@@ -1,11 +1,11 @@
 # Plan — Honeypot Demonstration Overlay
 
-## 0.1.1 local preview status
+## Local preview status
 
 | Milestone | Observed state | Remaining work |
 |---|---|---|
 | 1. Session and views | Verified in the local preview. Both Chromium views show the same timer, counts, and recent events. | Actual OBS and second-PC verification remain release checks. |
-| 2. Fake services | Local protocol tests and packaged Windows smoke passed. The worker binds only selected loopback ports. Tests exercise simulated login denial and SSH, RDP, and SMB negotiation. | Verify defensive limits and no-access behavior again under the installed isolated worker. |
+| 2. Decoy services | Local protocol tests and packaged Windows smoke passed. The worker binds only selected loopback ports. Test clients exercise the passive HTTP login denial and SSH, RDP, and SMB negotiation. | Verify defensive limits and no-access behavior again under the installed isolated worker. |
 | 3. Windows isolation | Panic Stop, partial startup, worker crash, and orphan cleanup passed on the build PC. The worker inherits the operator identity in this preview. | Implement and verify Windows identity, filesystem access, and egress policy under the installer. Use an elevated test environment. |
 | 4. Account-free tunnel | Start fails closed when tunnel or sandbox-required mode is requested. The Muse tunnel provider prototypes remain in the source tree. | Select and verify the relay after isolation passes. Prove reachability and outage behavior on an approved test machine. |
 | 5. Windows packaging | Self-contained preview ZIP verified on Windows 11 Pro build 26200 with SDK 10.0.404. | Build and certify the MSI provision, upgrade, rollback, and uninstall on a clean second Windows PC. |
@@ -39,7 +39,7 @@ The confirmed [project brief](PROJECT_BRIEF.md) defines scope and release gates.
 
 - **SSH:** connection on accept, attempt on a client version line. The worker closes before key exchange or authentication.
 - **FTP:** connection on accept, attempt per recognized command. Log USER and PASS as fixed verb labels, and other command verbs as FTP-COMMAND. The worker discards arguments.
-- **HTTP:** connection on accept, attempt on a recognized request line. POST to `/login` counts as a simulated login and returns 403. The demo page submits an empty POST.
+- **HTTP:** connection on accept and attempt on a recognized request line. POST to `/login` counts as an observed login request and returns an empty 403. Other recognized requests return an empty 404. Malformed input returns an empty 400.
 - **RDP:** connection on accept, attempt on an X.224 connection request. Reply with a fixed negotiation failure.
 - **SMB:** connection on accept, attempt on a recognized SMB1 or SMB2 negotiate command. Close the connection as the rejection.
 - All responders bind to loopback. Each handled client has a five-second lifetime. The worker allows 32 simultaneous interactions and admits up to 48 connections per peer per five-second window for protocol handling. Accepted sockets still create connection events. FTP reads up to four command lines of 1,024 bytes each. HTTP and SSH read up to 1,024 bytes. RDP and SMB read at most 18 bytes.
@@ -61,6 +61,7 @@ The confirmed [project brief](PROJECT_BRIEF.md) defines scope and release gates.
 - `src/Honeypot.Tunnel` — Muse's provider interface and prototypes. Preview configuration checks reject tunnel Start and display the reason before any listener binds.
 - `tests/Honeypot.Tests` — unit tests for Core, protocol negative tests for Listeners (local sockets, test clients), and reconciliation tests (log lines equal counters).
 - Data flow: peer bytes → listener (fixed response, capped) → validated event → App log append → counter increment → dashboard and overlay update. No path skips the log.
+- Findings acceptance: a running session without listener traffic keeps counts and feed empty. The event stream rejects writes. Requests from test clients exercise the same listener-to-log path during verification. Neither display offers a traffic generator.
 - Display safety: fixed interaction labels, validated loopback peer addresses, and DOM `textContent` in both views. Peer addresses are hidden by default. Login values never enter JSON or the DOM.
 
 ## Research and version-verification notes
@@ -189,6 +190,7 @@ The confirmed [project brief](PROJECT_BRIEF.md) defines scope and release gates.
 | 2026-11-28 | Red drill, Reset | Reset without stopping the worker fails the packaged smoke test | Disposable build failed with “Reset did not stop and clear the session.” Restored exact source bytes and reran the verified preview smoke successfully. | Caught as designed |
 | 2026-11-28 | Secret scanner and package inventory | Clean source and no unneeded executable, logs, or tests in the ZIP | Gitleaks 8.30.1 reported zero leaks in staged source, caught one synthetic canary, then returned to zero. ZIP inventory contains app, worker, and runtime, with no tunnel binary, installer, or session logs. | Passed for preview |
 | 2026-11-28 | GitHub-hosted Windows CI | Build from public source and test a fresh extracted package on both runner images | Windows Server 2022 and 2025 each passed the quality gate with 18 tests and all loopback smoke checks. [Run 46206404716](https://github.com/RandyNorthrup/honeypot-demonstration-overlay/actions/runs/46206404716) tested commit `0f7e966`. | Passed |
+| 2026-11-28 | 0.1.2 findings provenance | Quiet session remains empty. The event feed refuses writes. Passive HTTP responses cannot generate traffic. | 19 tests and the extracted Windows ZIP smoke passed. Injecting an HTML button into a disposable HTTP response failed the passive-response test. Restoring the exact bytes returned it to green. | Passed locally |
 
 ## Deferred gates
 

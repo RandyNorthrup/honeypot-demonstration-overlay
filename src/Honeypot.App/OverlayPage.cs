@@ -31,7 +31,7 @@ internal static class OverlayPage
           <div class="summary">
             <div>Elapsed <strong class="timer" id="elapsed">00:00:00</strong></div>
             <div>Connections <strong class="count" id="connections">0</strong></div>
-            <div>Attempts <strong class="count" id="attempts">0</strong></div>
+            <div>Protocol attempts <strong class="count" id="attempts">0</strong></div>
           </div>
           <p id="chips" aria-label="Per-service connections and attempts"></p>
           <p id="status" class="status" role="status">Connecting to the local app.</p>

@@ -251,16 +251,13 @@ public sealed class ListenerEngine : IAsyncDisposable
 
         var attempt = lineEnd < 0 ? null : ProtocolClassifier.ClassifyHttp(Encoding.ASCII.GetString(buffer, 0, lineEnd).TrimEnd('\r'));
         await EmitAttemptAsync(HoneypotService.Http, peer, attempt).ConfigureAwait(false);
-        var login = attempt == ProtocolClassifier.HttpLogin;
-        var status = login ? "403 Forbidden" : attempt is null ? "400 Bad Request" : "200 OK";
-        var body = login
-            ? "<h1>Simulated login denied</h1>"
-            : "<h1>Honeypot demonstration</h1><form method=\"post\" action=\"/login\"><button>Simulate failed login</button></form>";
-        var html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
-            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Honeypot demonstration</title></head>" +
-            $"<body>{body}</body></html>";
-        await WriteAsciiAsync(stream, $"HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\n" +
-            $"Content-Length: {Encoding.ASCII.GetByteCount(html)}\r\nConnection: close\r\n\r\n{html}", token).ConfigureAwait(false);
+        var status = attempt switch
+        {
+            ProtocolClassifier.HttpLogin => "403 Forbidden",
+            null => "400 Bad Request",
+            _ => "404 Not Found",
+        };
+        await WriteAsciiAsync(stream, $"HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", token).ConfigureAwait(false);
     }
 
     private async Task HandleProbeAsync(NetworkStream stream, IPEndPoint peer, HoneypotService service, CancellationToken token)

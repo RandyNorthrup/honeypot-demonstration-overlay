@@ -54,6 +54,30 @@ public sealed class ListenerTests
     }
 
     [Fact]
+    public async Task HttpRespondsPassivelyToOneRequest()
+    {
+        var events = new ConcurrentQueue<HoneypotEvent>();
+        var engine = await StartEngineAsync(events).ConfigureAwait(true);
+        await using var disposal = engine.ConfigureAwait(true);
+
+        using var client = new TcpClient();
+        await client.ConnectAsync("127.0.0.1", engine.BoundPorts[HoneypotService.Http]);
+        await WaitForAsync(() => !events.IsEmpty);
+        Assert.Equal(HoneypotEventKind.Connection, Assert.Single(events).Kind);
+
+        var stream = client.GetStream();
+        await WriteAsync(stream, "GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
+        var response = (await ReadAllAsync(stream)).Split("\r\n\r\n", 2);
+        Assert.Equal(2, response.Length);
+        Assert.StartsWith("HTTP/1.1 404 Not Found", response[0], StringComparison.Ordinal);
+        Assert.Empty(response[1]);
+
+        Assert.Equal(2, events.Count);
+        var attempt = Assert.Single(events, entry => entry.Kind == HoneypotEventKind.Attempt);
+        Assert.Equal("HTTP-REQUEST", attempt.Interaction);
+    }
+
+    [Fact]
     public async Task FragmentedHttpLoginAlwaysFailsAndDiscardsSubmittedValues()
     {
         var events = new ConcurrentQueue<HoneypotEvent>();
@@ -154,10 +178,10 @@ public sealed class ListenerTests
 
     private static async Task<string> ReadAllAsync(NetworkStream stream)
     {
-        var buffer = new byte[8192];
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var read = await stream.ReadAsync(buffer, timeout.Token).ConfigureAwait(false);
-        return Encoding.ASCII.GetString(buffer, 0, read);
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer, timeout.Token).ConfigureAwait(false);
+        return Encoding.ASCII.GetString(buffer.ToArray());
     }
 
     private static async Task WaitForAsync(Func<bool> condition)

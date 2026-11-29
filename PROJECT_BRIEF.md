@@ -8,7 +8,7 @@
 | Last confirmed | 2026-11-28 |
 | Decision authority | Randy resolves scope, security, and release conflicts |
 
-The 0.1.1 local preview is available for standard-user testing on the build PC. The full Windows installer remains the release target. Windows worker isolation, public relay verification, and second-PC acceptance remain open.
+The local preview runs as a standard user. The full Windows installer remains the release target. Windows worker isolation, public relay verification, and second-PC acceptance remain open.
 
 ## Executive contract
 
@@ -19,7 +19,7 @@ The 0.1.1 local preview is available for standard-user testing on the build PC. 
   - Functional: Start begins the timer and listeners together; Pause freezes both; Reset returns timer and counters to zero; Stop closes every listener and tunnel path. Measured by automated tests plus a live local drill with test connections.
   - Security: No fake service ever grants a shell, desktop, file share, or successful login; the listener worker runs with least privilege, has no outbound path except the chosen tunnel, and a panic stop leaves no listening sockets. Measured by negative tests, firewall-rule checks, and socket checks after Stop.
   - Portability: The same installer, installed once with admin approval, runs on a second Windows PC with no router changes and no accounts. Measured by an install-and-run check on a second device or a clean profile.
-  - Honesty: The counter never increments without a corresponding logged network event, and a tunnel outage is shown as degraded, never as a quiet success. Measured by event-to-counter reconciliation tests.
+  - Honesty: Each count comes from traffic received by a listener and written to the session log. Quiet sessions stay at zero. The packaged app provides no traffic generator or way to submit findings. Synthetic traffic belongs in tests. The UI reports tunnel outages as degraded.
 - **Non-goals:** No real SSH shell, RDP desktop, SMB share, FTP files, or successful authentication of any kind. No malware detonation or capture for analysis. No scanning, retaliation, or “hacking back.” No virtual machine requirement. No operator-owned cloud server requirement. No promise that real attackers will arrive inside any given take.
 - **Failure conditions:** Any path from an inbound attempt to code execution, file access, credential acceptance, or network pivot on the host PC; a counter that moves without evidence; or a build that only works on the development PC.
 
@@ -156,6 +156,7 @@ The 0.1.1 local preview is available for standard-user testing on the build PC. 
 | Live detail on screen | Updated for 0.1.1 preview | Peer addresses on demand, with a warning. Fixed interaction labels in both modes. | Submitted login values can include real credentials. Dropped at worker boundary in schema v2. | Build agent | 2026-11-28 | Peer display toggle ships in preview |
 | Local preview distribution | Implemented | Unsigned self-contained Windows x64 ZIP for loopback demonstrations | Build PC has a standard-user session. Worker isolation, verified relay, and clean-PC MSI checks remain release gates. | Build agent | 2026-11-28 | Full release remains open |
 | Source and hosted CI | Confirmed | Public GitHub source repository with Windows runner checks | Randy authorized source publication and hosted testing. | Randy | 2026-11-28 | Installer certification remains open |
+| Findings provenance | Confirmed | Passive decoys. Display and export actual listener observations. Generate test traffic only in tests. | Randy clarified that simulated findings and production test controls are out of scope. | Randy | 2026-11-28 | Applies to local preview and full release |
 | Install model | Confirmed | Installer EXE with one-time admin approval, one app on any PC | Operator selection | Randy | Done | None |
 | Session shape | Confirmed | Short operator-present sessions with Start/Pause/Reset/Stop | Operator selection | Randy | Done | None |
 | Branding | Confirmed | Generic, no company branding | Operator selection | Randy | Done | None |
