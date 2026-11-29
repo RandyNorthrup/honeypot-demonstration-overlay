@@ -188,6 +188,7 @@ The confirmed [project brief](PROJECT_BRIEF.md) defines scope and release gates.
 | 2026-11-28 | Red drill, elapsed time | Injected one-second error fails the timer test | Expected 3 s, observed 4 s. Restored exact source bytes, then 18 tests passed in the disposable copy. | Caught as designed |
 | 2026-11-28 | Red drill, Reset | Reset without stopping the worker fails the packaged smoke test | Disposable build failed with “Reset did not stop and clear the session.” Restored exact source bytes and reran the verified preview smoke successfully. | Caught as designed |
 | 2026-11-28 | Secret scanner and package inventory | Clean source and no unneeded executable, logs, or tests in the ZIP | Gitleaks 8.30.1 reported zero leaks in staged source, caught one synthetic canary, then returned to zero. ZIP inventory contains app, worker, and runtime, with no tunnel binary, installer, or session logs. | Passed for preview |
+| 2026-11-28 | GitHub-hosted Windows CI | Build from public source and test a fresh extracted package on both runner images | Windows Server 2022 and 2025 each passed the quality gate with 18 tests and all loopback smoke checks. [Run 46206404716](https://github.com/RandyNorthrup/honeypot-demonstration-overlay/actions/runs/46206404716) tested commit `0f7e966`. | Passed |
 
 ## Deferred gates
 
