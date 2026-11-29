@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Honeypot.App/Honeypot.App.csproj" />
+    <Project Path="src/Honeypot.Core/Honeypot.Core.csproj" />
+    <Project Path="src/Honeypot.Listeners/Honeypot.Listeners.csproj" />
+    <Project Path="src/Honeypot.Tunnel/Honeypot.Tunnel.csproj" />
+    <Project Path="src/Honeypot.Worker/Honeypot.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Honeypot.Tests/Honeypot.Tests.csproj" />
+  </Folder>
+</Solution>

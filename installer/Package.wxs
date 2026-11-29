@@ -1,0 +1,28 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Honeypot Demonstration Overlay" Manufacturer="PC Repair MSP" Version="0.1.0"
+           Scope="perMachine" UpgradeCode="2FEF56C3-DE5D-46D6-97FE-5D2C6D83BAF4">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Honeypot Demonstration Overlay is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="HoneypotOverlay" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppProgramsFolder" Name="Honeypot Demonstration Overlay" />
+    </StandardDirectory>
+    <Feature Id="MainFeature">
+      <ComponentGroupRef Id="AppComponents" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+    <Component Id="StartMenuShortcut" Directory="AppProgramsFolder" Guid="*">
+      <Shortcut Id="AppShortcut" Name="Honeypot Demonstration Overlay"
+                Target="[INSTALLFOLDER]Honeypot.App.exe" WorkingDirectory="INSTALLFOLDER" />
+      <RemoveFolder Id="CleanUpShortCut" Directory="AppProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\HoneypotOverlay" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Package>
+  <Fragment>
+    <ComponentGroup Id="AppComponents" Directory="INSTALLFOLDER">
+      <Files Include="$(PublishDir)\**" />
+    </ComponentGroup>
+  </Fragment>
+</Wix>

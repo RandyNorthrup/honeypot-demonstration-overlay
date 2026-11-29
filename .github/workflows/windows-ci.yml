@@ -1,0 +1,44 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Quality and smoke (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2022, windows-2025]
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Run quality checks
+        run: .\scripts\quality.ps1
+      - name: Build and smoke-test a fresh Windows package
+        run: |
+          .\scripts\package-local.ps1
+          $archive = Get-ChildItem -LiteralPath artifacts -Filter '*-local-preview-win-x64.zip' -File
+          $preview = Join-Path $env:RUNNER_TEMP 'honeypot-preview'
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath $preview
+          .\scripts\smoke-local.ps1 -AppDirectory $preview

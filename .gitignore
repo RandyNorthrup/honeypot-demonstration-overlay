@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+tools/
+*.user
+.env
+.env.*
+!.env.example
+honeypot.json
+logs/
